@@ -1,0 +1,25 @@
+const form = document.querySelector('#subscribe');
+const message = document.querySelector('#form-message');
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  message.textContent = 'Сохраняем адрес…';
+  try {
+    const response = await fetch('./api/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: form.email.value })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    message.textContent = 'Готово! Твой адрес сохранён.';
+    form.reset();
+  } catch {
+    message.textContent = 'Не получилось сохранить адрес. Попробуй ещё раз.';
+  } finally {
+    button.disabled = false;
+  }
+});
